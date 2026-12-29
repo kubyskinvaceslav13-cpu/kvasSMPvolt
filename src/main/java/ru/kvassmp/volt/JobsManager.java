@@ -294,4 +294,14 @@ public class JobsManager {
                 if (d.xp >= d.level * 100) {
                     d.xp -= d.level * 100;
                     d.level++;
-                    player.sendMessage(Component.text("Уровень работы повышен
+                    player.sendMessage(Component.text("Уровень работы повышен до " + d.level + "!", NamedTextColor.GOLD));
+                }
+                player.sendMessage(Component.text("Квест выполнен: " + q.title + "! Награда: " + q.rewardAmount + " " + q.rewardType.label, NamedTextColor.GREEN));
+            }
+        }
+    }
+
+    private String formatDuration(long sec) {
+        return (sec / 3600) + "ч " + ((sec % 3600) / 60) + "м";
+    }
+}
