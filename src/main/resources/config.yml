@@ -1,0 +1,62 @@
+settings:
+  shop-size: 9
+  shop-reroll-minutes: 60
+  block-coin-crafting: true
+  custom-item-give-command: "minecraft:give %player% %id% %amount%"
+  prefix-grant-command: "lp user %player% permission set %permission% true"
+
+shop-pool:
+  bread_pack:
+    enabled: true
+    type: ITEM
+    material: BREAD
+    display-name: "&eСвязка хлеба"
+    price: 12
+    chance: 45.0
+    max-amount: 16
+  iron_sword:
+    enabled: true
+    type: ITEM
+    material: IRON_SWORD
+    display-name: "&fКованый меч"
+    price: 85
+    chance: 20.0
+    max-amount: 1
+  custom_relic:
+    enabled: true
+    type: CUSTOM_ITEM
+    material: NETHERITE_SWORD
+    custom-id: "kvas_relic_blade"
+    display-name: "&cРеликвия Кваса"
+    price: 450
+    chance: 6.0
+    max-amount: 1
+  prefix_killer:
+    enabled: true
+    type: PREFIX
+    material: NAME_TAG
+    permission: "kvassmp.prefix.killer"
+    display-name: "&dПрефикс [Убийца]"
+    price: 600
+    chance: 5.0
+    max-amount: 1
+
+jobs:
+  hunter:
+    title: "Охотник"
+    icon: BOW
+    reward-copper: 2
+    quest-target: 5
+    quest-reward: 18
+  lumberjack:
+    title: "Лесоруб"
+    icon: IRON_AXE
+    reward-copper: 1
+    quest-target: 16
+    quest-reward: 14
+  miner:
+    title: "Шахтёр"
+    icon: IRON_PICKAXE
+    reward-copper: 2
+    quest-target: 12
+    quest-reward: 16
