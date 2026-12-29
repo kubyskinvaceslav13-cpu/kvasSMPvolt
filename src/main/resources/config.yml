@@ -1,9 +1,10 @@
 settings:
-  shop-size: 9
   shop-reroll-minutes: 60
   block-coin-crafting: true
   custom-item-give-command: "minecraft:give %player% %id% %amount%"
   prefix-grant-command: "lp user %player% permission set %permission% true"
+  quests-per-level-step: 2
+  max-quests: 5
 
 shop-pool:
   bread_pack:
@@ -45,18 +46,66 @@ jobs:
   hunter:
     title: "Охотник"
     icon: BOW
-    reward-copper: 2
-    quest-target: 5
-    quest-reward: 18
+    quests:
+      - id: "h_easy"
+        title: "Охота на скот"
+        difficulty: "EASY"
+        target: 5
+        reward-type: COPPER
+        reward-amount: 4
+      - id: "h_med"
+        title: "Зачистка нежити"
+        difficulty: "MEDIUM"
+        target: 12
+        reward-type: SILVER
+        reward-amount: 2
+      - id: "h_hard"
+        title: "Ночной рейнджер"
+        difficulty: "HARD"
+        target: 25
+        reward-type: GOLD
+        reward-amount: 1
   lumberjack:
     title: "Лесоруб"
     icon: IRON_AXE
-    reward-copper: 1
-    quest-target: 16
-    quest-reward: 14
+    quests:
+      - id: "l_easy"
+        title: "Вязанка дров"
+        difficulty: "EASY"
+        target: 16
+        reward-type: COPPER
+        reward-amount: 3
+      - id: "l_med"
+        title: "Лесоповал"
+        difficulty: "MEDIUM"
+        target: 40
+        reward-type: SILVER
+        reward-amount: 2
+      - id: "l_hard"
+        title: "Старый дуб"
+        difficulty: "HARD"
+        target: 96
+        reward-type: GOLD
+        reward-amount: 1
   miner:
     title: "Шахтёр"
     icon: IRON_PICKAXE
-    reward-copper: 2
-    quest-target: 12
-    quest-reward: 16
+    quests:
+      - id: "m_easy"
+        title: "Штольня"
+        difficulty: "EASY"
+        target: 12
+        reward-type: COPPER
+        reward-amount: 4
+      - id: "m_med"
+        title: "Жила"
+        difficulty: "MEDIUM"
+        target: 28
+        reward-type: SILVER
+        reward-amount: 2
+      - id: "m_hard"
+        title: "Глубинный сланец"
+        difficulty: "HARD"
+        target: 64
+        reward-type: GOLD
+        reward-amount: 1
