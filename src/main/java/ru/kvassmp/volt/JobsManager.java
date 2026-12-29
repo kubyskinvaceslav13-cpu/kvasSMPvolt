@@ -86,15 +86,25 @@ public class JobsManager {
         for (Map<?, ?> m : raw) {
             String id = String.valueOf(m.get("id"));
             String title = String.valueOf(m.get("title"));
-            String diff = String.valueOf(m.getOrDefault("difficulty", "EASY"));
-            int target = Integer.parseInt(String.valueOf(m.getOrDefault("target", 10)));
+
+            Object rawDiff = m.get("difficulty");
+            String diff = rawDiff != null ? String.valueOf(rawDiff) : "EASY";
+
+            Object rawTarget = m.get("target");
+            int target = rawTarget != null ? Integer.parseInt(String.valueOf(rawTarget)) : 10;
+
+            Object rawType = m.get("reward-type");
+            String typeName = rawType != null ? String.valueOf(rawType) : "COPPER";
             CurrencyManager.CoinType type;
             try {
-                type = CurrencyManager.CoinType.valueOf(String.valueOf(m.getOrDefault("reward-type", "COPPER")).toUpperCase(Locale.ROOT));
+                type = CurrencyManager.CoinType.valueOf(typeName.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
                 type = CurrencyManager.CoinType.COPPER;
             }
-            int baseAmount = Integer.parseInt(String.valueOf(m.getOrDefault("reward-amount", 3)));
+
+            Object rawAmount = m.get("reward-amount");
+            int baseAmount = rawAmount != null ? Integer.parseInt(String.valueOf(rawAmount)) : 3;
+
             int scaledAmount = Math.max(1, (int) Math.round(baseAmount * (1.0 + (level - 1) * 0.25)));
             all.add(new QuestDef(id, title, diff, target, type, scaledAmount));
         }
@@ -284,14 +294,4 @@ public class JobsManager {
                 if (d.xp >= d.level * 100) {
                     d.xp -= d.level * 100;
                     d.level++;
-                    player.sendMessage(Component.text("Уровень работы повышен до " + d.level + "!", NamedTextColor.GOLD));
-                }
-                player.sendMessage(Component.text("Квест выполнен: " + q.title + "! Награда: " + q.rewardAmount + " " + q.rewardType.label, NamedTextColor.GREEN));
-            }
-        }
-    }
-
-    private String formatDuration(long sec) {
-        return (sec / 3600) + "ч " + ((sec % 3600) / 60) + "м";
-    }
-}
+                    player.sendMessage(Component.text("Уровень работы повышен
