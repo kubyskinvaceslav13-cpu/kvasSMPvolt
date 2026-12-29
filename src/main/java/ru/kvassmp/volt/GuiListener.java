@@ -11,9 +11,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Iterator;
@@ -36,7 +35,7 @@ public class GuiListener implements Listener {
     }
 
     private boolean isRawCoinMaterial(Material m) {
-        return m == Material.COPPER_INGOT || m == Material.IRON_NUGGET || m == Material.GOLD_NUGGET;
+        return m == Material.RAW_COPPER || m == Material.COPPER_INGOT || m == Material.IRON_NUGGET || m == Material.GOLD_NUGGET;
     }
 
     @EventHandler
@@ -44,34 +43,18 @@ public class GuiListener implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
         String title = PlainTextComponentSerializer.plainText().serialize(event.getView().title());
 
-        if (title.equals("Лавка Кваса (рандом)")) {
+        if (title.equals("Лавка Кваса")) {
             event.setCancelled(true);
-            if (event.getClickedInventory() == event.getView().getTopInventory()) {
-                plugin.getShopManager().buyOffer(player, event.getRawSlot());
-            }
-            return;
-        }
-
-        if (title.equals("Админ-панель /shop")) {
-            event.setCancelled(true);
-            int topSize = event.getView().getTopInventory().getSize();
-            if (event.getRawSlot() == topSize - 1) {
-                plugin.getShopManager().reroll();
-                plugin.getShopManager().openAdminPanel(player);
+            if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+            int slot = event.getRawSlot();
+            if (slot == 13) {
+                if (plugin.getCurrencyManager().exchangeCoins(player)) {
+                    player.sendMessage("Монеты разменяны.");
+                    plugin.getShopManager().openShop(player);
+                }
                 return;
             }
-            ShopManager.PoolEntry entry = plugin.getShopManager().getPoolEntryByIndex(event.getRawSlot());
-            if (entry != null) {
-                if (event.getClick() == ClickType.SHIFT_LEFT) {
-                    entry.enabled = !entry.enabled;
-                } else if (event.getClick().isRightClick()) {
-                    entry.maxAmount = Math.min(64, entry.maxAmount + 1);
-                } else {
-                    entry.chance = Math.min(100.0, entry.chance + 5.0);
-                }
-                plugin.getShopManager().savePool();
-                plugin.getShopManager().openAdminPanel(player);
-            }
+            plugin.getShopManager().buyOffer(player, slot);
             return;
         }
 
@@ -85,11 +68,8 @@ public class GuiListener implements Listener {
             };
             if (clicked == null) return;
             JobsManager.PlayerJobData d = plugin.getJobsManager().getData(player.getUniqueId());
-            if (d.job == clicked) {
-                plugin.getJobsManager().openJobTabs(player, clicked);
-            } else {
-                plugin.getJobsManager().openConfirmJoin(player, clicked);
-            }
+            if (d.job == clicked) plugin.getJobsManager().openJobTabs(player, clicked);
+            else plugin.getJobsManager().openConfirmJoin(player, clicked);
             return;
         }
 
@@ -101,6 +81,15 @@ public class GuiListener implements Listener {
         }
 
         if (title.startsWith("Работа: ")) {
+            event.setCancelled(true);
+            if (event.getRawSlot() == 11) {
+                JobsManager.JobType job = plugin.getJobsManager().getData(player.getUniqueId()).job;
+                if (job != null) plugin.getJobsManager().openQuestsList(player, job);
+            }
+            return;
+        }
+
+        if (title.startsWith("Квесты: ")) {
             event.setCancelled(true);
         }
     }
@@ -120,7 +109,6 @@ public class GuiListener implements Listener {
                 it.remove();
             }
         }
-
         if (totalValue <= 0) return;
 
         int dropValue = (int) Math.floor(totalValue * 0.20);
@@ -128,12 +116,9 @@ public class GuiListener implements Listener {
 
         if (dropValue > 0) {
             int rem = dropValue;
-            int gold = rem / 100;
-            rem %= 100;
-            int silver = rem / 10;
-            rem %= 10;
+            int gold = rem / 100; rem %= 100;
+            int silver = rem / 10; rem %= 10;
             int copper = rem;
-
             if (gold > 0) event.getDrops().add(cm.createCoin(CurrencyManager.CoinType.GOLD, gold));
             if (silver > 0) event.getDrops().add(cm.createCoin(CurrencyManager.CoinType.SILVER, silver));
             if (copper > 0) event.getDrops().add(cm.createCoin(CurrencyManager.CoinType.COPPER, copper));
@@ -148,4 +133,19 @@ public class GuiListener implements Listener {
     public void onBreak(BlockBreakEvent event) {
         Material m = event.getBlock().getType();
         if (m.name().endsWith("_LOG")) {
-            plugin.getJobs
+            plugin.getJobsManager().addProgress(event.getPlayer(), JobsManager.JobType.LUMBERJACK, 1);
+        } else if (m.name().endsWith("_ORE") || (m.name().startsWith("DEEPSLATE_") && m.name().endsWith("_ORE"))) {
+            plugin.getJobsManager().addProgress(event.getPlayer(), JobsManager.JobType.MINER, 1);
+        }
+    }
+
+    @EventHandler
+    public void onKill(EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer == null) return;
+        EntityType t = event.getEntityType();
+        if (t == EntityType.ZOMBIE || t == EntityType.SKELETON || t == EntityType.SPIDER || t == EntityType.CREEPER || t == EntityType.PIG || t == EntityType.COW) {
+            plugin.getJobsManager().addProgress(killer, JobsManager.JobType.HUNTER, 1);
+        }
+    }
+}
