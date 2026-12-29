@@ -81,32 +81,35 @@ public class JobsManager {
     }
 
     public List<QuestDef> getQuestsForJob(JobType job, int level) {
-        List> raw = plugin.getConfig().getMapList("jobs." + job.id + ".quests");
+        List<?> raw = plugin.getConfig().getList("jobs." + job.id + ".quests");
         List<QuestDef> all = new ArrayList<>();
-        for (Map<?, ?> m : raw) {
-            String id = String.valueOf(m.get("id"));
-            String title = String.valueOf(m.get("title"));
+        if (raw != null) {
+            for (Object item : raw) {
+                if (!(item instanceof Map<?, ?> m)) continue;
+                String id = String.valueOf(m.get("id"));
+                String title = String.valueOf(m.get("title"));
 
-            Object rawDiff = m.get("difficulty");
-            String diff = rawDiff != null ? String.valueOf(rawDiff) : "EASY";
+                Object rawDiff = m.get("difficulty");
+                String diff = rawDiff != null ? String.valueOf(rawDiff) : "EASY";
 
-            Object rawTarget = m.get("target");
-            int target = rawTarget != null ? Integer.parseInt(String.valueOf(rawTarget)) : 10;
+                Object rawTarget = m.get("target");
+                int target = rawTarget != null ? Integer.parseInt(String.valueOf(rawTarget)) : 10;
 
-            Object rawType = m.get("reward-type");
-            String typeName = rawType != null ? String.valueOf(rawType) : "COPPER";
-            CurrencyManager.CoinType type;
-            try {
-                type = CurrencyManager.CoinType.valueOf(typeName.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException e) {
-                type = CurrencyManager.CoinType.COPPER;
+                Object rawType = m.get("reward-type");
+                String typeName = rawType != null ? String.valueOf(rawType) : "COPPER";
+                CurrencyManager.CoinType type;
+                try {
+                    type = CurrencyManager.CoinType.valueOf(typeName.toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException e) {
+                    type = CurrencyManager.CoinType.COPPER;
+                }
+
+                Object rawAmount = m.get("reward-amount");
+                int baseAmount = rawAmount != null ? Integer.parseInt(String.valueOf(rawAmount)) : 3;
+
+                int scaledAmount = Math.max(1, (int) Math.round(baseAmount * (1.0 + (level - 1) * 0.25)));
+                all.add(new QuestDef(id, title, diff, target, type, scaledAmount));
             }
-
-            Object rawAmount = m.get("reward-amount");
-            int baseAmount = rawAmount != null ? Integer.parseInt(String.valueOf(rawAmount)) : 3;
-
-            int scaledAmount = Math.max(1, (int) Math.round(baseAmount * (1.0 + (level - 1) * 0.25)));
-            all.add(new QuestDef(id, title, diff, target, type, scaledAmount));
         }
 
         int step = Math.max(1, plugin.getConfig().getInt("settings.quests-per-level-step", 2));
@@ -253,55 +256,3 @@ public class JobsManager {
                     Component.text("Прогресс: " + cur + " / " + q.target, NamedTextColor.WHITE),
                     Component.text("Награда: " + q.rewardAmount + " " + q.rewardType.label, NamedTextColor.GREEN)
             ));
-            paper.setItemMeta(meta);
-            inv.setItem(i, paper);
-        }
-        player.openInventory(inv);
-    }
-
-    public void confirmPending(Player player, boolean accept) {
-        JobType target = pendingJoin.remove(player.getUniqueId());
-        if (!accept || target == null) {
-            openJobsMenu(player);
-            return;
-        }
-        PlayerJobData d = getData(player.getUniqueId());
-        if (d.job != null && d.job != target) d.tenureSeconds = currentTenureSeconds(d);
-        d.job = target;
-        d.joinedAtMillis = System.currentTimeMillis();
-        d.progress.clear();
-        d.completedQuests.clear();
-        player.sendMessage(Component.text("Вы устроены на работу: " + target.title, NamedTextColor.GREEN));
-        openJobTabs(player, target);
-    }
-
-    public void addProgress(Player player, JobType requiredJob, int amount) {
-        PlayerJobData d = getData(player.getUniqueId());
-        if (d.job != requiredJob) return;
-
-        List<QuestDef> quests = getQuestsForJob(requiredJob, d.level);
-        for (QuestDef q : quests) {
-            if (d.completedQuests.contains(q.id)) continue;
-            int next = d.progress.getOrDefault(q.id, 0) + amount;
-            d.progress.put(q.id, next);
-
-            if (next >= q.target) {
-                d.completedQuests.add(q.id);
-                player.getInventory().addItem(plugin.getCurrencyManager().createCoin(q.rewardType, q.rewardAmount))
-                        .values().forEach(o -> player.getWorld().dropItemNaturally(player.getLocation(), o));
-
-                d.xp += 35;
-                if (d.xp >= d.level * 100) {
-                    d.xp -= d.level * 100;
-                    d.level++;
-                    player.sendMessage(Component.text("Уровень работы повышен до " + d.level + "!", NamedTextColor.GOLD));
-                }
-                player.sendMessage(Component.text("Квест выполнен: " + q.title + "! Награда: " + q.rewardAmount + " " + q.rewardType.label, NamedTextColor.GREEN));
-            }
-        }
-    }
-
-    private String formatDuration(long sec) {
-        return (sec / 3600) + "ч " + ((sec % 3600) / 60) + "м";
-    }
-}
