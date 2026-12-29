@@ -1,0 +1,25 @@
+name: KvasSMPVolt
+version: 1.0.0
+main: ru.kvassmp.volt.KvasSMPVoltPlugin
+api-version: "1.21"
+
+commands:
+  shop:
+    description: Открыть рандомный магазин за монеты
+    usage: /shop
+  shopadmin:
+    description: Панель настройки пула товаров магазина
+    usage: /shopadmin
+    permission: kvassmp.volt.admin
+  jobs:
+    description: Средневековые работы и квесты
+    usage: /jobs
+  coins:
+    description: Выдать монеты игроку
+    usage: /coins <give> <игрок> <copper|silver|gold> <кол-во>
+    permission: kvassmp.volt.admin
+
+permissions:
+  kvassmp.volt.admin:
+    description: Доступ к панели магазина и выдаче монет
+    default: op
